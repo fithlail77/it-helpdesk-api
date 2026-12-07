@@ -11,6 +11,7 @@ class Activity extends Model
 {
     use HasUuids;
 
+    /** @var list<string> */
     protected $fillable = [
         'ticket_number', 'title', 'description', 'category', 'sub_category', 'device_type', 'barcode_number',
         'priority', 'status', 'department',
@@ -28,8 +29,14 @@ class Activity extends Model
         });
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignee(): BelongsTo { return $this->belongsTo(User::class, 'assigned_to'); }
+
+    /** @return BelongsTo<Team, $this> */
     public function team(): BelongsTo { return $this->belongsTo(Team::class); }
+
+    /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
+    /** @return HasMany<ActivityLog, $this> */
     public function logs(): HasMany { return $this->hasMany(ActivityLog::class); }
 }

@@ -43,9 +43,14 @@ class DashboardController extends Controller
             $date = now()->subDays($i)->toDateString();
             $dayData = ['date' => $date, 'pending' => 0, 'in_progress' => 0, 'completed' => 0, 'total' => 0];
             if (isset($activities[$date])) {
-                foreach ($activities[$date] as $a) {
-                    $dayData[$a->status] = $a->count;
-                    $dayData['total'] += $a->count;
+                foreach ($activities[$date] as $activity) {
+                    $status = (string) $activity->getAttribute('status');
+                    $count = (int) $activity->getAttribute('count');
+
+                    if (array_key_exists($status, $dayData) && $status !== 'date' && $status !== 'total') {
+                        $dayData[$status] = $count;
+                    }
+                    $dayData['total'] += $count;
                 }
             }
             $weekly[] = $dayData;
@@ -57,9 +62,13 @@ class DashboardController extends Controller
             }])
             ->get()
             ->map(function ($team) {
-                $team->completion_ratio = $team->total_activities > 0
-                    ? round(($team->completed_activities / $team->total_activities) * 100, 1)
-                    : 0;
+                $totalActivities = (int) $team->getAttribute('total_activities');
+                $completedActivities = (int) $team->getAttribute('completed_activities');
+
+                $team->setAttribute('completion_ratio', $totalActivities > 0
+                    ? round(($completedActivities / $totalActivities) * 100, 1)
+                    : 0);
+
                 return $team;
             });
 

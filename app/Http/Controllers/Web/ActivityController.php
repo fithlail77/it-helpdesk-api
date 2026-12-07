@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\ActivityLog;
+use Illuminate\Support\Carbon;
 use App\Models\Asset;
 use App\Models\Sparepart;
 use App\Models\Team;
@@ -124,8 +125,8 @@ class ActivityController extends Controller
         $row = 2;
         foreach ($activities as $act) {
             $sparepartLogs = $act->logs->whereNotNull('sparepart_id');
-            $total = $sparepartLogs->sum(fn ($l) => (int) $l->sparepart_quantity * (float) $l->sparepart_price);
-            $sparepartNames = $sparepartLogs->map(fn ($l) => $l->sparepart?->name ?? '-')->unique()->implode(', ');
+            $total = $sparepartLogs->sum(fn (ActivityLog $log) => (int) $log->sparepart_quantity * (float) $log->sparepart_price);
+            $sparepartNames = $sparepartLogs->map(fn (ActivityLog $log) => $log->sparepart->name)->unique()->implode(', ');
 
             $sheet->fromArray([[
                 $act->ticket_number,
@@ -136,12 +137,12 @@ class ActivityController extends Controller
                 $act->sub_category ?? '',
                 $act->device_type ?? '',
                 $act->barcode_number ?? '',
-                $statusMap[$act->status] ?? $act->status,
-                $priorityMap[$act->priority] ?? $act->priority,
-                $act->assignee?->name ?? '',
-                $act->team?->name ?? '',
-                $act->created_at->format('d/m/Y H:i'),
-                $act->completed_at ? $act->completed_at->format('d/m/Y H:i') : '',
+                $statusMap[$act->status],
+                $priorityMap[$act->priority],
+                $act->assignee->name ?? '',
+                $act->team->name ?? '',
+                Carbon::parse($act->created_at)->format('d/m/Y H:i'),
+                $act->completed_at ? Carbon::parse($act->completed_at)->format('d/m/Y H:i') : '',
                 (float) $total,
                 $sparepartNames,
             ]], null, "A{$row}");
@@ -178,7 +179,7 @@ class ActivityController extends Controller
                     $no++,
                     $act->ticket_number,
                     $act->title,
-                    $log->sparepart?->name ?? '-',
+                    $log->sparepart->name ?? '-',
                     (int) $log->sparepart_quantity,
                     (float) $log->sparepart_price,
                     (float) $subtotal,

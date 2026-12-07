@@ -16,7 +16,12 @@ class ActivityLog extends Model
         return ['repair_data' => 'array', 'sparepart_price' => 'decimal:2'];
     }
 
+    /** @return BelongsTo<Activity, $this> */
     public function activity(): BelongsTo { return $this->belongsTo(Activity::class); }
+
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
+
+    /** @return BelongsTo<Sparepart, $this> */
     public function sparepart(): BelongsTo { return $this->belongsTo(Sparepart::class); }
 }

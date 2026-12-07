@@ -115,7 +115,7 @@ class IpDeviceController extends Controller
                 'data' => $device,
                 'message' => 'IP device berhasil diupdate',
             ]);
-        } catch (\Illuminate\Database\ModelNotFoundException $e) {
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'IP device tidak ditemukan',

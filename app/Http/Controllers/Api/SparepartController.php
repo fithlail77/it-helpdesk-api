@@ -98,7 +98,7 @@ class SparepartController extends Controller
                 'data' => $sparepart,
                 'message' => 'Sparepart berhasil diupdate',
             ]);
-        } catch (\Illuminate\Database\ModelNotFoundException $e) {
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Sparepart tidak ditemukan',

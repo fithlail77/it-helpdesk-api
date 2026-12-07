@@ -53,8 +53,8 @@ class ReportController extends Controller
         $byAssignee = $activities->groupBy('assignee.name')->map->count()->toArray();
 
         $avgResolutionDays = $activities->where('status', 'completed')
-            ->filter(fn($a) => $a->completed_at)
-            ->map(fn($a) => $a->created_at->diffInDays($a->completed_at))
+            ->filter(fn (Activity $activity): bool => $activity->completed_at !== null)
+            ->map(fn (Activity $activity) => $activity->created_at->diffInDays($activity->completed_at))
             ->avg() ?? 0;
 
         $totalSparepartCost = $activities->flatMap->logs
@@ -193,20 +193,20 @@ class ReportController extends Controller
     {
         return [
             'monthly' => [
-                'labels' => array_values(array_keys($data['monthly_trend'])),
-                'data' => array_values(array_map(fn($v) => $v['total'] ?? 0, $data['monthly_trend'])),
+                'labels' => array_keys($data['monthly_trend']),
+                'data' => array_map(fn($v) => $v['total'] ?? 0, $data['monthly_trend']),
             ],
             'gl_account' => [
                 'labels' => array_values(array_map(fn($v) => $v['gl_name'] ?? 'N/A', $data['by_gl_account'])),
                 'data' => array_values(array_map(fn($v) => $v['total'] ?? 0, $data['by_gl_account'])),
             ],
             'profit_center' => [
-                'labels' => array_values(array_keys($data['by_profit_center'])),
-                'data' => array_values(array_map(fn($v) => $v['total'] ?? 0, $data['by_profit_center'])),
+                'labels' => array_keys($data['by_profit_center']),
+                'data' => array_map(fn($v) => $v['total'] ?? 0, $data['by_profit_center']),
             ],
             'departemen' => [
-                'labels' => array_values(array_keys($data['by_departemen'])),
-                'data' => array_values(array_map(fn($v) => $v['total'] ?? 0, $data['by_departemen'])),
+                'labels' => array_keys($data['by_departemen']),
+                'data' => array_map(fn($v) => $v['total'] ?? 0, $data['by_departemen']),
             ],
         ];
     }
@@ -220,9 +220,9 @@ class ReportController extends Controller
 
         for ($attempt = 1; $attempt <= $maxRetries; $attempt++) {
             try {
-                $apiUrl  = rtrim(env('AI_API_URL', 'https://9router.fithlail.my.id/v1'), '/');
-                $apiKey  = env('AI_API_KEY', '');
-                $model   = env('AI_MODEL', 'seljuksai-coding');
+                $apiUrl  = rtrim((string) config('services.ai.api_url'), '/');
+                $apiKey  = (string) config('services.ai.api_key');
+                $model   = (string) config('services.ai.model');
 
                 $client = OpenAI::factory()
                     ->withApiKey($apiKey)

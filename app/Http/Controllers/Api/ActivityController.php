@@ -227,7 +227,7 @@ class ActivityController extends Controller
                 'data' => $activity->load(['assignee', 'team', 'creator']),
                 'message' => 'Aktivitas berhasil diupdate',
             ]);
-        } catch (\Illuminate\Database\ModelNotFoundException $e) {
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Aktivitas tidak ditemukan',
@@ -271,7 +271,7 @@ class ActivityController extends Controller
                 'success' => true,
                 'message' => 'Aktivitas berhasil dihapus',
             ]);
-        } catch (\Illuminate\Database\ModelNotFoundException $e) {
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Aktivitas tidak ditemukan',
@@ -350,7 +350,7 @@ class ActivityController extends Controller
                 ],
                 'message' => 'Foto berhasil diupload',
             ]);
-        } catch (\Illuminate\Database\ModelNotFoundException $e) {
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Aktivitas tidak ditemukan',

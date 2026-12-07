@@ -73,8 +73,13 @@ class DashboardController extends Controller
 
                 if (isset($activities[$date])) {
                     foreach ($activities[$date] as $activity) {
-                        $dayData[$activity->status] = $activity->count;
-                        $dayData['total'] += $activity->count;
+                        $status = (string) $activity->getAttribute('status');
+                        $count = (int) $activity->getAttribute('count');
+
+                        if (array_key_exists($status, $dayData) && $status !== 'date' && $status !== 'total') {
+                            $dayData[$status] = $count;
+                        }
+                        $dayData['total'] += $count;
                     }
                 }
 
@@ -103,10 +108,14 @@ class DashboardController extends Controller
                 }])
                 ->get()
                 ->map(function ($team) {
-                    $team->completion_ratio = $team->total_activities > 0
-                        ? round(($team->completed_activities / $team->total_activities) * 100, 2)
-                        : 0;
-                    $team->workload = $team->total_activities - $team->completed_activities;
+                    $totalActivities = (int) $team->getAttribute('total_activities');
+                    $completedActivities = (int) $team->getAttribute('completed_activities');
+
+                    $team->setAttribute('completion_ratio', $totalActivities > 0
+                        ? round(($completedActivities / $totalActivities) * 100, 2)
+                        : 0);
+                    $team->setAttribute('workload', $totalActivities - $completedActivities);
+
                     return $team;
                 });
 
